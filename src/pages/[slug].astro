@@ -1,0 +1,28 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { getDiscussion, getDiscussions } from "../lib/discussion";
+
+interface Props {
+  title: string;
+  number: number;
+  slug: string;
+}
+
+export async function getStaticPaths() {
+  const discussions = await getDiscussions();
+  return discussions.map((discussion) => ({
+    params: { slug: discussion.slug },
+    props: { title: discussion.title, number: discussion.number },
+  }));
+}
+
+const { title, number } = Astro.props;
+
+const data = await getDiscussion(number);
+---
+
+<Layout>
+  <a href="/">back to home</a>
+  <h1>{title}</h1>
+  <p>{data.body}</p>
+</Layout>
