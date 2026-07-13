@@ -1,0 +1,3 @@
+# Declare post slugs in discussion titles
+
+Authors declare each stable Post Slug as a bracketed suffix in the discussion title, accepting a longer visible title in exchange for keeping metadata out of rendered frontmatter and avoiding a proliferation of slug labels. A discussion carrying the Publish Label must have a valid, unique slug. The default `strict` validation mode collects all missing, malformed, and duplicate slug issues before failing; the explicit `omit-invalid` mode may return valid posts, but excludes every conflicting duplicate and attaches structured diagnostics for every omission rather than silently dropping or overwriting content.

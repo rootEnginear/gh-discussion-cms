@@ -1,0 +1,112 @@
+---
+import { Content, type ThreadformAstroComponents } from "@threadform/astro";
+import { getAcceptedAnswer } from "@threadform/core";
+import { toPlainText } from "@threadform/markdown";
+import Author from "../components/Author.astro";
+import CodeBlock from "../components/CodeBlock.astro";
+import Comment from "../components/Comment.astro";
+import CommentParagraph from "../components/CommentParagraph.astro";
+import Engagement from "../components/Engagement.astro";
+import Note from "../components/Note.astro";
+import Poll from "../components/Poll.astro";
+import PostParagraph from "../components/PostParagraph.astro";
+import { snapshot } from "../data/threadform";
+import Layout from "../layouts/Layout.astro";
+
+export function getStaticPaths() {
+  return snapshot.posts.map((post) => ({ params: { slug: post.slug }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const descriptionText = toPlainText(post.content.tree);
+const description = descriptionText.length > 160 ? `${descriptionText.slice(0, 157)}…` : descriptionText;
+const date = new Intl.DateTimeFormat("en", { dateStyle: "long" }).format(new Date(post.datePublished));
+const modified = new Intl.DateTimeFormat("en", { dateStyle: "long" }).format(new Date(post.dateModified));
+const acceptedAnswer = getAcceptedAnswer(post);
+const postComponents: ThreadformAstroComponents = {
+  p: PostParagraph,
+  codeBlock: CodeBlock,
+  "threadform-note": Note,
+};
+const commentComponents: ThreadformAstroComponents = {
+  p: CommentParagraph,
+  codeBlock: CodeBlock,
+};
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: post.title,
+  datePublished: post.datePublished,
+  dateModified: post.dateModified,
+  author: post.author ? {
+    "@type": "Person",
+    name: post.author.displayName ?? post.author.login,
+    url: post.author.profileUrl,
+  } : undefined,
+  mainEntityOfPage: new URL(`${base}${post.slug}/`, Astro.site).href,
+};
+---
+
+<Layout title={post.title} {description} canonicalPath={`/${post.slug}/`}>
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+  <article class="post">
+    <a class="back" href={base}>← All posts</a>
+    <header class="post-header">
+      <div class="taxonomy">
+        <span>{post.category.name}</span>
+        {post.topics.map((topic) => <span>#{topic}</span>)}
+      </div>
+      <h1>{post.title}</h1>
+      <p class="byline">
+        <Author author={post.author} />
+        <span>Published <time datetime={post.datePublished}>{date}</time></span>
+        {post.dateModified !== post.datePublished && <span>Edited <time datetime={post.dateModified}>{modified}</time></span>}
+      </p>
+      <Engagement subject={post} />
+      {(post.isClosed || post.isLocked) && <p class="state">GitHub Discussion is {post.isClosed ? "closed" : "open"}{post.isClosed && post.isLocked ? " and " : ""}{post.isLocked ? "locked" : ""}.</p>}
+    </header>
+
+    <div class="prose"><Content tree={post.content.tree} components={postComponents} /></div>
+    {post.poll && <Poll poll={post.poll} />}
+
+    <a class="github-cta" href={post.url}>
+      <span>Comments and reactions live on GitHub</span>
+      <strong>{post.isLocked ? "View the discussion" : "Join the discussion"} →</strong>
+    </a>
+
+    <section class="comments" aria-labelledby="comments-heading">
+      <div>
+        <p class="eyebrow">Build-time snapshot</p>
+        <h2 id="comments-heading">Comments · {post.comments.length}</h2>
+        {acceptedAnswer && <a href={`#comment-${acceptedAnswer.id}`}>Jump to accepted answer</a>}
+      </div>
+      {post.comments.length === 0 ? <p>No published comments in this snapshot.</p> : (
+        <div class="comment-list">
+          {post.comments.map((comment) => <Comment {comment} components={commentComponents} />)}
+        </div>
+      )}
+    </section>
+  </article>
+</Layout>
+
+<style>
+  .post { max-width: 48rem; margin-inline: auto; }
+  .back { display: inline-block; margin-bottom: 2rem; color: var(--ink-muted); }
+  .post-header { margin-bottom: 2.5rem; }
+  .post-header h1 { margin: .8rem 0 1.25rem; font-size: clamp(2.8rem, 8vw, 5.5rem); }
+  .taxonomy { display: flex; flex-wrap: wrap; gap: .5rem; color: var(--accent); font-size: .82rem; font-weight: 700; }
+  .taxonomy span { padding: .2rem .45rem; border-radius: 999px; background: var(--accent-soft); }
+  .byline { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; color: var(--ink-muted); font-size: .85rem; }
+  .state { color: var(--ink-muted); font-size: .85rem; }
+  .prose { font-family: Georgia, "Times New Roman", serif; }
+  .prose :global(h2) { margin-top: 2.5rem; font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 2rem; }
+  .github-cta { display: flex; justify-content: space-between; gap: 1rem; margin-block: 3rem; padding: 1rem 1.15rem; border-radius: .7rem; background: #17201d; color: white; text-decoration: none; }
+  .github-cta span { color: #aebbb5; }
+  .comments { margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--line); }
+  .comments > div:first-child { display: flex; flex-wrap: wrap; align-items: baseline; gap: .75rem; }
+  .comments h2 { margin: 0; font-size: 2rem; }
+  .eyebrow { flex-basis: 100%; margin: 0; color: var(--accent); font-size: .75rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+  .comment-list { display: grid; gap: .9rem; margin-top: 1.5rem; }
+  @media (max-width: 38rem) { .github-cta { flex-direction: column; } }
+</style>

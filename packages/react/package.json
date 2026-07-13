@@ -1,0 +1,29 @@
+{
+  "name": "@threadform/react",
+  "version": "0.1.0",
+  "description": "Headless React renderer for Threadform content trees.",
+  "type": "module",
+  "sideEffects": false,
+  "files": ["dist", "README.md"],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "publishConfig": { "access": "public" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rootEnginear/threadform.git",
+    "directory": "packages/react"
+  },
+  "license": "MIT",
+  "dependencies": { "@threadform/markdown": "workspace:^" },
+  "peerDependencies": { "react": ">=18" },
+  "devDependencies": {
+    "@types/react": "^19.2.7",
+    "react": "^19.2.3",
+    "typescript": "^5.9.3"
+  }
+}

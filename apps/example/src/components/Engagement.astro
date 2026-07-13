@@ -1,0 +1,32 @@
+---
+import {
+  DEFAULT_REACTION_EMOJI,
+  getEngagementView,
+  type EngagementSubject,
+  type UpvotePresentation,
+} from "@threadform/core";
+
+interface Props {
+  subject: EngagementSubject;
+  upvotes?: UpvotePresentation;
+}
+const { subject, upvotes = "separate" } = Astro.props;
+const view = getEngagementView(subject, upvotes);
+---
+
+{(view.items.length > 0 || (view.separateUpvoteCount ?? 0) > 0) && (
+  <div class="engagement" aria-label="GitHub engagement snapshot">
+    {view.items.map((item) => item.type === "reaction" ? (
+      <span title={item.kind}>{DEFAULT_REACTION_EMOJI[item.kind]} {item.count}</span>
+    ) : (
+      <span title="GitHub upvotes">↑ {item.count}</span>
+    ))}
+    {(view.separateUpvoteCount ?? 0) > 0 && <span class="upvotes">Upvotes {view.separateUpvoteCount}</span>}
+  </div>
+)}
+
+<style>
+  .engagement { display: flex; flex-wrap: wrap; gap: .4rem; margin-block: .75rem; }
+  span { padding: .22rem .5rem; border: 1px solid var(--line); border-radius: 999px; background: var(--paper); font-size: .82rem; }
+  .upvotes { color: var(--accent); }
+</style>

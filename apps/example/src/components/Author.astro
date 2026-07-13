@@ -1,0 +1,24 @@
+---
+import type { Author } from "@threadform/core";
+
+interface Props { author: Author | null }
+const { author } = Astro.props;
+---
+
+{author ? (
+  <a class="author" href={author.profileUrl} rel="author">
+    <img src={author.avatarUrl} alt="" width="28" height="28" loading="lazy" />
+    <span>{author.displayName ?? author.login}</span>
+    {author.displayName && <small>@{author.login}</small>}
+  </a>
+) : (
+  <span class="author deleted"><span class="placeholder" aria-hidden="true">?</span>Deleted GitHub user</span>
+)}
+
+<style>
+  .author { display: inline-flex; align-items: center; gap: .45rem; color: inherit; text-decoration: none; }
+  img, .placeholder { width: 1.75rem; height: 1.75rem; border-radius: 999px; background: #dfe3df; }
+  .placeholder { display: grid; place-items: center; font-weight: 700; }
+  small { color: var(--ink-muted); }
+  .deleted { color: var(--ink-muted); }
+</style>

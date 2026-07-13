@@ -1,0 +1,3 @@
+# Preserve GitHub content semantics
+
+The core acts as a transformer from GitHub Discussions into a framework-neutral content model rather than recreating CMS state. GitHub remains authoritative for identity, authorship, timestamps, categories, labels, moderation, and engagement; a Discussion published to the blog later retains its original GitHub Published Date, and an author who needs a new identity and current date recreates the Discussion instead of overriding those facts locally. Snapshots default to posts ordered by Published Date newest-first and sibling comments and replies ordered chronologically, while host-supplied build-time comparators may replace either ordering without entering the serialized result.

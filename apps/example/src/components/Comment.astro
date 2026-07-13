@@ -1,0 +1,39 @@
+---
+import { Content, type ThreadformAstroComponents } from "@threadform/astro";
+import type { ParsedComment } from "@threadform/markdown";
+import Author from "./Author.astro";
+import Engagement from "./Engagement.astro";
+import CommentRenderer from "./Comment.astro";
+
+interface Props {
+  comment: ParsedComment;
+  components: ThreadformAstroComponents;
+}
+const { comment, components } = Astro.props;
+const date = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" }).format(new Date(comment.createdAt));
+---
+
+<article class:list={["comment", { answer: comment.isAnswer }]} id={`comment-${comment.id}`}>
+  <header>
+    <Author author={comment.author} />
+    <time datetime={comment.createdAt}>{date}</time>
+    {comment.isAnswer && <strong>Accepted answer</strong>}
+  </header>
+  <div class="comment-content"><Content tree={comment.content.tree} {components} /></div>
+  <Engagement subject={comment} upvotes="reaction" />
+  {comment.replies.length > 0 && (
+    <div class="replies">
+      {comment.replies.map((reply) => <CommentRenderer comment={reply} {components} />)}
+    </div>
+  )}
+</article>
+
+<style>
+  .comment { padding: 1rem; border: 1px solid var(--line); border-radius: .7rem; background: rgba(255,255,255,.55); }
+  .comment.answer { border-color: #73a990; box-shadow: inset .22rem 0 var(--accent); }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; font-size: .82rem; }
+  time { color: var(--ink-muted); }
+  header strong { margin-left: auto; padding: .2rem .45rem; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+  .replies { display: grid; gap: .75rem; margin: 1rem 0 0 1rem; }
+  @media (max-width: 36rem) { .replies { margin-left: .25rem; } }
+</style>

@@ -1,0 +1,28 @@
+{
+  "name": "@threadform/astro",
+  "version": "0.1.0",
+  "description": "Headless Astro renderer for Threadform content trees.",
+  "type": "module",
+  "sideEffects": false,
+  "files": ["dist", "README.md"],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
+    "./Content.astro": "./dist/Content.astro"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && cp src/Content.astro src/Node.astro dist/",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "publishConfig": { "access": "public" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rootEnginear/threadform.git",
+    "directory": "packages/astro"
+  },
+  "license": "MIT",
+  "dependencies": { "@threadform/markdown": "workspace:^" },
+  "peerDependencies": { "astro": ">=5" },
+  "devDependencies": { "astro": "^5.16.6", "typescript": "^5.9.3" }
+}

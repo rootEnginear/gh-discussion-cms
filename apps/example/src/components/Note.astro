@@ -1,0 +1,8 @@
+---
+interface Props { tone?: string }
+const { tone = "plain" } = Astro.props;
+---
+
+<aside class="note" data-tone={tone}><slot /></aside>
+
+<style>.note { margin-block: 1.5rem; padding: 1rem 1.1rem; border-left: .3rem solid var(--accent); background: var(--accent-soft); }</style>

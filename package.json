@@ -1,16 +1,20 @@
 {
-  "name": "",
+  "name": "threadform-workspace",
+  "private": true,
+  "version": "0.0.0",
   "type": "module",
-  "version": "0.0.1",
+  "license": "MIT",
+  "packageManager": "pnpm@10.15.1",
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
-    "preview": "astro preview",
-    "astro": "astro"
+    "build": "pnpm --filter './packages/**' build && pnpm --filter @threadform/example build",
+    "dev": "pnpm --filter './packages/**' build && pnpm --filter @threadform/example dev",
+    "test": "vitest run",
+    "typecheck": "pnpm --filter './packages/**' build && pnpm --filter './packages/**' typecheck && pnpm --filter @threadform/example typecheck",
+    "check": "pnpm test && pnpm typecheck && pnpm build"
   },
-  "dependencies": {
-    "@octokit/graphql": "^9.0.3",
-    "astro": "^5.16.6",
-    "octokit": "^5.0.5"
+  "devDependencies": {
+    "@types/node": "^25.0.3",
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.16"
   }
 }

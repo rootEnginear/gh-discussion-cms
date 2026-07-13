@@ -1,0 +1,32 @@
+---
+import type { PollSnapshot } from "@threadform/core";
+
+interface Props { poll: PollSnapshot }
+const { poll } = Astro.props;
+---
+
+<section class="poll" aria-labelledby={`poll-${poll.id}`}>
+  <p class="eyebrow">Poll snapshot · {poll.totalVoteCount} votes</p>
+  <h2 id={`poll-${poll.id}`}>{poll.question}</h2>
+  <ol>
+    {poll.options.map((option) => {
+      const percentage = poll.totalVoteCount === 0 ? 0 : option.voteCount / poll.totalVoteCount * 100;
+      return (
+        <li>
+          <div><span>{option.text}</span><strong>{option.voteCount}</strong></div>
+          <span class="bar" style={`--percentage: ${percentage}%`} aria-hidden="true"></span>
+        </li>
+      );
+    })}
+  </ol>
+  <p class="hint">Read-only here. Vote on GitHub.</p>
+</section>
+
+<style>
+  .poll { margin-block: 2.5rem; padding: 1.25rem; border: 1px solid var(--line); border-radius: .8rem; background: var(--paper); }
+  .eyebrow, .hint { color: var(--ink-muted); font-size: .82rem; }
+  h2 { margin-top: .25rem; font-size: 1.35rem; }
+  ol { display: grid; gap: .75rem; padding: 0; list-style: none; }
+  li > div { display: flex; justify-content: space-between; gap: 1rem; }
+  .bar { display: block; height: .35rem; margin-top: .3rem; border-radius: 1rem; background: linear-gradient(90deg, var(--accent) var(--percentage), var(--accent-soft) var(--percentage)); }
+</style>

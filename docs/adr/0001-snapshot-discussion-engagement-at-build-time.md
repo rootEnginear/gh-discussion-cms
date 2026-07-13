@@ -1,0 +1,3 @@
+# Snapshot discussion engagement at build time
+
+The public site captures each published discussion, its comments, reactions, upvotes, and optional poll with aggregate vote counts during the static build. Poll options retain their authored order, but voter identities and viewer-specific state are never collected. This keeps the reusable blog module free of runtime GitHub credentials and services; the accepted trade-off is that later comments, reactions, and votes remain absent until another build. A disabled GitHub Actions example documents manual and hourly scheduled rebuilds, bounding build volume regardless of untrusted engagement; automation is not enabled by default.

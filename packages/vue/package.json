@@ -1,0 +1,25 @@
+{
+  "name": "@threadform/vue",
+  "version": "0.1.0",
+  "description": "Headless Vue renderer for Threadform content trees.",
+  "type": "module",
+  "sideEffects": false,
+  "files": ["dist", "README.md"],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "publishConfig": { "access": "public" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rootEnginear/threadform.git",
+    "directory": "packages/vue"
+  },
+  "license": "MIT",
+  "dependencies": { "@threadform/markdown": "workspace:^" },
+  "peerDependencies": { "vue": ">=3.4" },
+  "devDependencies": { "typescript": "^5.9.3", "vue": "^3.5.25" }
+}

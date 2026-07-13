@@ -1,0 +1,63 @@
+---
+import type { ContentNode } from "@threadform/markdown";
+import type { ThreadformAstroComponents } from "./types.js";
+import NodeRenderer from "./Node.astro";
+
+interface Props {
+  node: ContentNode;
+  components: ThreadformAstroComponents;
+}
+
+const { node, components } = Astro.props;
+const Element = node.type === "element" ? (components[node.tagName] ?? node.tagName) : null;
+const InlineCode = components.inlineCode;
+const CodeBlock = components.codeBlock;
+const DetailsSummary = components.detailsSummary;
+const Table = components.table;
+---
+
+{node.type === "text" && node.value}
+{node.type === "root" && node.children.map((child) => <NodeRenderer node={child} {components} />)}
+{node.type === "inlineCode" && (
+  InlineCode ? <InlineCode value={node.value} /> : <code>{node.value}</code>
+)}
+{node.type === "codeBlock" && (
+  CodeBlock ? (
+    <CodeBlock code={node.code} language={node.language} meta={node.meta} />
+  ) : (
+    <pre><code class={node.language ? `language-${node.language}` : undefined} data-meta={node.meta ?? undefined}>{node.code}</code></pre>
+  )
+)}
+{node.type === "detailsSummary" && (
+  DetailsSummary ? (
+    <DetailsSummary open={node.open}>
+      <Fragment slot="summary">{node.summary.map((child) => <NodeRenderer node={child} {components} />)}</Fragment>
+      <Fragment slot="details">{node.details.map((child) => <NodeRenderer node={child} {components} />)}</Fragment>
+    </DetailsSummary>
+  ) : (
+    <details open={node.open}>
+      <summary>{node.summary.map((child) => <NodeRenderer node={child} {components} />)}</summary>
+      {node.details.map((child) => <NodeRenderer node={child} {components} />)}
+    </details>
+  )
+)}
+{node.type === "table" && (
+  Table ? (
+    <Table>
+      <Fragment slot="caption">{node.caption && <NodeRenderer node={node.caption} {components} />}</Fragment>
+      <Fragment slot="head">{node.head && <NodeRenderer node={node.head} {components} />}</Fragment>
+      <Fragment slot="body">{node.body.map((child) => <NodeRenderer node={child} {components} />)}</Fragment>
+    </Table>
+  ) : (
+    <table>
+      {node.caption && <NodeRenderer node={node.caption} {components} />}
+      {node.head && <NodeRenderer node={node.head} {components} />}
+      {node.body.map((child) => <NodeRenderer node={child} {components} />)}
+    </table>
+  )
+)}
+{node.type === "element" && Element && (
+  <Element {...node.properties}>
+    {node.children.map((child) => <NodeRenderer node={child} {components} />)}
+  </Element>
+)}

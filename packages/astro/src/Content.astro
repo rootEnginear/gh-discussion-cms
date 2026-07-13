@@ -1,0 +1,14 @@
+---
+import type { ContentRoot } from "@threadform/markdown";
+import Node from "./Node.astro";
+import type { ThreadformAstroComponents } from "./types.js";
+
+interface Props {
+  tree: ContentRoot;
+  components?: ThreadformAstroComponents;
+}
+
+const { tree, components = {} } = Astro.props;
+---
+
+{tree.children.map((node) => <Node {node} {components} />)}
